@@ -1,0 +1,101 @@
+user_id,username,age,gender,country,join_date,is_verified,follower_count
+1,user_001,46.0,Male,India,2021-05-23,False,2292
+2,user_002,27.0,Female,Germany,2020-02-28,True,54
+3,user_003,33.0,Female,Japan,2022-05-05,False,4223
+4,user_004,47.0,Female,United States,2022-02-24,False,23318
+5,user_005,25.0,Female,Japan,2023-09-07,False,545
+6,user_006,35.0,Other,United States,2022-03-13,False,1414
+7,user_007,45.0,Other,South Korea,2023-12-14,False,423
+8,user_008,43.0,Female,India,2023-10-28,True,142
+9,user_009,24.0,Male,Mexico,2020-06-15,False,163
+10,user_010,22.0,Female,Brazil,2022-11-18,False,510
+11,user_011,43.0,Male,Indonesia,2024-10-12,False,9005
+12,user_012,23.0,Male,Thailand,2024-03-02,False,4976
+13,user_013,33.0,Other,United States,2020-09-11,False,1231
+14,user_014,24.0,Female,South Korea,2024-11-22,False,114
+15,user_015,53.0,Male,Thailand,2023-04-16,False,101
+16,user_016,13.0,Male,Germany,2022-08-29,False,6246
+17,user_017,43.0,Female,United Kingdom,2024-10-09,False,22
+18,user_018,37.0,Female,Brazil,2020-11-06,True,55065
+19,user_019,36.0,Male,Japan,2021-01-16,True,773
+20,user_020,33.0,Female,United Kingdom,2024-02-24,True,1486
+21,user_021,18.0,Male,Japan,2023-07-01,False,676
+22,user_022,36.0,Female,United States,2021-08-06,False,43432
+23,user_023,39.0,Male,Thailand,2020-08-05,False,6782
+24,user_024,20.0,Female,Japan,2020-04-17,False,4824
+25,user_025,21.0,Female,Indonesia,2021-11-13,False,61
+26,user_026,41.0,Male,Mexico,2020-06-29,False,98
+27,user_027,37.0,Male,Germany,2022-11-13,False,12700
+28,user_028,40.0,Female,United Kingdom,2022-07-25,True,30093
+29,user_029,41.0,Male,Mexico,2024-05-19,False,11
+30,user_030,23.0,Male,India,2021-07-07,False,30345
+31,user_031,30.0,Male,South Korea,2020-08-30,False,358
+32,user_032,34.0,Other,Mexico,2020-04-01,False,5595
+33,user_033,19.0,Female,South Korea,2020-08-25,False,10884
+34,user_034,,Female,South Korea,2024-11-21,False,6109
+35,user_035,54.0,Female,Thailand,2023-09-10,False,2139
+36,user_036,30.0,Female,Germany,2024-04-21,False,2066
+37,user_037,47.0,Female,Thailand,2023-05-04,True,2790
+38,user_038,53.0,Male,Japan,2023-05-16,False,41713
+39,user_039,44.0,Other,Germany,2024-11-22,True,187
+40,user_040,,Male,Indonesia,2020-01-05,True,455
+41,user_041,20.0,Male,South Korea,2020-01-11,False,265
+42,user_042,39.0,Female,Japan,2024-11-25,True,79
+43,user_043,37.0,Male,,2020-12-13,False,5694
+44,user_044,25.0,Other,South Korea,2022-05-05,False,16515
+45,user_045,36.0,Other,South Korea,2021-02-22,False,16789
+46,user_046,26.0,Other,Japan,2024-09-13,False,7755
+47,user_047,28.0,Other,United Kingdom,2020-06-03,False,358
+48,user_048,52.0,Female,Thailand,2024-09-23,False,14
+49,user_049,51.0,Other,Germany,2022-10-14,False,676
+50,user_050,25.0,Male,Japan,2021-11-06,True,105
+51,user_051,,Male,Brazil,2024-02-17,False,863
+52,user_052,39.0,Male,United States,2021-04-21,False,68
+53,user_053,45.0,Male,Mexico,2023-07-24,False,225143
+54,user_054,22.0,Female,Germany,2024-01-27,True,15534
+55,user_055,34.0,Other,Indonesia,2023-10-28,False,29150
+56,user_056,51.0,Male,Mexico,2023-04-08,False,11387
+57,user_057,32.0,Male,India,2023-01-27,False,5022
+58,user_058,38.0,Female,South Korea,2024-01-18,False,17519
+59,user_059,33.0,Female,South Korea,2024-03-19,False,634
+60,user_060,53.0,Female,,2021-07-08,False,145
+61,user_061,,Female,Brazil,2020-11-12,False,14731
+62,user_062,42.0,Female,South Korea,2021-04-30,False,4126
+63,user_063,28.0,Female,United Kingdom,2021-07-03,False,2071
+64,user_064,27.0,Male,Thailand,2023-07-24,False,189
+65,user_065,35.0,Female,Japan,2020-01-27,False,206
+66,user_066,17.0,Male,Mexico,2023-07-07,False,11563
+67,user_067,42.0,Male,United States,2024-04-25,False,21360
+68,user_068,32.0,Male,United States,2023-11-17,False,45
+69,user_069,48.0,Male,Indonesia,2023-09-14,False,2773
+70,user_070,17.0,Female,India,2024-06-28,False,324
+71,user_071,50.0,Male,Japan,2023-07-06,True,49
+72,user_072,,Female,Thailand,2024-02-27,False,15
+73,user_073,20.0,Female,Germany,2023-07-13,False,6790
+74,user_074,53.0,Male,Japan,2021-10-21,False,42
+75,user_075,31.0,Male,South Korea,2024-11-28,False,1312
+76,user_076,13.0,Female,Mexico,2021-11-16,False,62808
+77,user_077,46.0,Female,Mexico,2024-08-08,False,12595
+78,user_078,54.0,Male,Indonesia,2020-04-20,False,64
+79,user_079,47.0,Female,India,2023-06-14,False,13749
+80,user_080,36.0,Male,,2020-03-30,False,1132
+81,user_081,46.0,Male,United Kingdom,2021-04-01,False,84797
+82,user_082,26.0,Male,Mexico,2020-02-13,False,77
+83,user_083,38.0,Male,United States,2024-01-11,False,341
+84,user_084,20.0,Other,India,2020-08-30,False,879
+85,user_085,35.0,Male,India,2022-02-21,False,1076
+86,user_086,15.0,Male,Thailand,2020-11-17,False,65
+87,user_087,31.0,Male,Brazil,2021-10-29,False,60359
+88,user_088,16.0,Female,United Kingdom,2021-04-11,False,114
+89,user_089,45.0,Male,South Korea,2022-03-12,False,66
+90,user_090,22.0,Female,Germany,2020-08-20,False,3
+91,user_091,49.0,Other,Germany,2023-05-22,True,9186
+92,user_092,46.0,Female,Japan,2020-02-29,False,5182
+93,user_093,20.0,Male,Japan,2022-07-03,False,4182
+94,user_094,43.0,Female,India,2022-06-16,False,11744
+95,user_095,36.0,Male,South Korea,2024-11-14,False,3202
+96,user_096,19.0,Female,United States,2022-04-20,True,1122
+97,user_097,25.0,Female,India,2021-06-03,False,225
+98,user_098,24.0,Female,Brazil,2023-02-12,False,861
+99,user_099,15.0,Other,India,2020-11-20,False,230
+100,user_100,40.0,Other,Thailand,2020-11-29,False,163
