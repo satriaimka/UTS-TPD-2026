@@ -1,51 +1,51 @@
 music_id,music_title,artist,genre,music_duration_sec
-1,Sound_001_mashup,Rizky Febian,Hip-Hop,155
-2,Sound_002_original,Taylor Swift,Rock,129
-3,Sound_003_mashup,Dua Lipa,Dangdut,40
-4,Sound_004_original,Drake,Latin,118
-5,Sound_005_mashup,BLACKPINK,Jazz,142
-6,Sound_006_mashup,Ariana Grande,Dangdut,75
-7,Sound_007_mashup,Ariana Grande,EDM,103
-8,Sound_008_cover,Bad Bunny,Dangdut,30
-9,Sound_009_remix,BLACKPINK,Pop,101
-10,Sound_010_original,BLACKPINK,Dangdut,37
-11,Sound_011_original,Taylor Swift,Latin,148
-12,Sound_012_cover,BLACKPINK,Hip-Hop,54
-13,Sound_013_mashup,Dua Lipa,Indie,48
-14,Sound_014_mashup,Taylor Swift,Dangdut,36
-15,Sound_015_cover,Dua Lipa,Latin,100
-16,Sound_016_remix,Tiara Andini,Rock,76
-17,Sound_017_remix,The Weeknd,Indie,112
-18,Sound_018_cover,BLACKPINK,R&B,82
-19,Sound_019_original,Tiara Andini,K-Pop,147
-20,Sound_020_mashup,Drake,Jazz,101
-21,Sound_021_original,Rizky Febian,Jazz,167
-22,Sound_022_remix,Ariana Grande,R&B,151
-23,Sound_023_cover,BLACKPINK,K-Pop,121
-24,Sound_024_cover,Ariana Grande,Rock,29
-25,Sound_025_remix,BLACKPINK,Rock,47
-26,Sound_026_remix,Taylor Swift,K-Pop,91
-27,Sound_027_cover,Dua Lipa,Dangdut,134
-28,Sound_028_mashup,Tiara Andini,EDM,110
-29,Sound_029_original,Bad Bunny,Pop,177
-30,Sound_030_remix,BTS,Rock,101
-31,Sound_031_mashup,Bad Bunny,R&B,123
-32,Sound_032_remix,Dua Lipa,Rock,72
-33,Sound_033_mashup,Bad Bunny,Hip-Hop,93
-34,Sound_034_mashup,Ariana Grande,Dangdut,48
-35,Sound_035_original,Ariana Grande,Pop,34
-36,Sound_036_remix,Bad Bunny,Latin,175
-37,Sound_037_original,Dua Lipa,Pop,71
-38,Sound_038_cover,Ariana Grande,Pop,27
-39,Sound_039_original,BLACKPINK,K-Pop,111
-40,Sound_040_original,BTS,Latin,152
-41,Sound_041_cover,BTS,EDM,101
-42,Sound_042_mashup,Taylor Swift,EDM,56
-43,Sound_043_cover,Rizky Febian,Hip-Hop,76
-44,Sound_044_cover,The Weeknd,Hip-Hop,40
-45,Sound_045_original,BLACKPINK,EDM,23
-46,Sound_046_remix,Taylor Swift,Jazz,64
-47,Sound_047_mashup,BLACKPINK,Pop,164
-48,Sound_048_remix,Tiara Andini,Pop,172
-49,Sound_049_mashup,Bad Bunny,K-Pop,32
-50,Sound_050_original,Rizky Febian,EDM,68
+1,Sound_001_original,BLACKPINK,Rock,33
+2,Sound_002_mashup,Ariana Grande,Rock,127
+3,Sound_003_mashup,Ariana Grande,Jazz,156
+4,Sound_004_mashup,BLACKPINK,R&B,140
+5,Sound_005_cover,Taylor Swift,EDM,175
+6,Sound_006_original,Drake,Indie,24
+7,Sound_007_remix,The Weeknd,Jazz,144
+8,Sound_008_remix,Dua Lipa,Hip-Hop,98
+9,Sound_009_remix,Bad Bunny,Dangdut,31
+10,Sound_010_remix,Dua Lipa,K-Pop,177
+11,Sound_011_original,Ariana Grande,R&B,76
+12,Sound_012_mashup,Drake,R&B,134
+13,Sound_013_cover,Rizky Febian,Hip-Hop,90
+14,Sound_014_cover,BTS,Pop,54
+15,Sound_015_mashup,BLACKPINK,Indie,25
+16,Sound_016_remix,Bad Bunny,EDM,179
+17,Sound_017_remix,BTS,Jazz,76
+18,Sound_018_mashup,Rizky Febian,Jazz,103
+19,Sound_019_original,Dua Lipa,Indie,53
+20,Sound_020_mashup,BTS,K-Pop,111
+21,Sound_021_cover,Ariana Grande,Dangdut,159
+22,Sound_022_remix,The Weeknd,Hip-Hop,67
+23,Sound_023_mashup,Dua Lipa,EDM,53
+24,Sound_024_cover,BLACKPINK,K-Pop,81
+25,Sound_025_cover,BTS,Indie,56
+26,Sound_026_mashup,Taylor Swift,Pop,169
+27,Sound_027_mashup,BLACKPINK,Dangdut,111
+28,Sound_028_remix,Bad Bunny,Latin,47
+29,Sound_029_original,Taylor Swift,K-Pop,80
+30,Sound_030_original,Bad Bunny,Jazz,111
+31,Sound_031_original,BLACKPINK,Rock,123
+32,Sound_032_mashup,Taylor Swift,Indie,29
+33,Sound_033_remix,Dua Lipa,R&B,171
+34,Sound_034_cover,Taylor Swift,Hip-Hop,169
+35,Sound_035_cover,BTS,EDM,178
+36,Sound_036_mashup,Tiara Andini,R&B,162
+37,Sound_037_cover,Tiara Andini,Indie,52
+38,Sound_038_original,Dua Lipa,Latin,61
+39,Sound_039_original,Tiara Andini,Indie,125
+40,Sound_040_mashup,Taylor Swift,Rock,147
+41,Sound_041_mashup,Bad Bunny,Indie,141
+42,Sound_042_original,Ariana Grande,Jazz,151
+43,Sound_043_original,BTS,Indie,55
+44,Sound_044_original,The Weeknd,Pop,60
+45,Sound_045_remix,Bad Bunny,Jazz,124
+46,Sound_046_mashup,BLACKPINK,Latin,71
+47,Sound_047_remix,BLACKPINK,Latin,129
+48,Sound_048_mashup,Bad Bunny,Dangdut,67
+49,Sound_049_remix,Tiara Andini,Rock,71
+50,Sound_050_remix,Tiara Andini,Dangdut,49

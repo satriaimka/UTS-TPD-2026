@@ -1,12 +1,12 @@
 """
 01_generate_tiktok_data.py
-Generate data dummy TikTok + integrasi data asli Kaggle untuk Data Warehouse
+Generate data dummy TikTok untuk Data Warehouse
 
 DATA SOURCES:
-  - Source 1 (REAL)  : data/raw/tiktok_dataset.csv  (Kaggle - 19,383 baris)
-  - Source 2 (DUMMY) : users, music, devices, watch_sessions, interactions
+  - Source 1 (REAL)  : data/raw/tiktok_dataset.csv  (Kaggle - 19,383 baris, TIDAK DIUBAH)
+  - Source 2 (DUMMY) : users, music, devices, watch_sessions, interactions (5 file CSV)
 
-Output: data/raw/ (7 file CSV total)
+Output: data/raw/ (5 file dummy CSV, tiktok_dataset.csv sudah ada)
 """
 import pandas as pd
 import numpy as np
@@ -17,70 +17,27 @@ np.random.seed(42)
 os.makedirs("data/raw", exist_ok=True)
 
 print("=" * 60)
-print("🎵 TIKTOK DATA GENERATOR (Real + Dummy)")
+print("🎵 TIKTOK DATA GENERATOR (Dummy Only)")
 print("=" * 60)
 
 # ============================================================
-# SOURCE 1 (REAL): Kaggle TikTok Dataset → videos.csv
+# CEK SOURCE 1 (REAL): Kaggle Dataset (harus sudah ada)
 # ============================================================
-print("\n📥 [SOURCE 1 - REAL] Loading Kaggle TikTok Dataset...")
-kaggle_df = pd.read_csv("data/raw/tiktok_dataset.csv")
-print(f"   Raw: {len(kaggle_df)} baris, {len(kaggle_df.columns)} kolom")
-print(f"   Kolom: {list(kaggle_df.columns)}")
-
-# Ambil 500 baris secara random untuk ukuran yang manageable
-kaggle_sample = kaggle_df.sample(n=500, random_state=42).reset_index(drop=True)
-
-# Transform Kaggle data → format videos.csv
-categories = ["Dance", "Comedy", "Education", "Food", "Gaming",
-              "Beauty", "Sports", "Music", "Travel", "Tech"]
-hashtags_pool = ["#fyp", "#viral", "#trending", "#foryou", "#tiktok",
-                 "#dance", "#comedy", "#food", "#gaming", "#beauty",
-                 "#education", "#travel", "#tech", "#music", "#sports",
-                 "#funny", "#challenge", "#duet", "#tutorial", "#review"]
-
-videos = []
-for idx, row in kaggle_sample.iterrows():
-    vid = idx + 1
-    creator_id = np.random.randint(1, 101)
-    upload_date = datetime(2024, 1, 1) + timedelta(days=np.random.randint(0, 365))
-    selected_hashtags = np.random.choice(hashtags_pool, 3, replace=False)
-
-    videos.append({
-        "video_id": vid,
-        "creator_user_id": creator_id,
-        "description": str(row.get("video_transcription_text", ""))[:100],
-        "duration_sec": int(row.get("video_duration_sec", 30)),
-        "category": np.random.choice(categories),
-        "upload_date": upload_date.strftime("%Y-%m-%d"),
-        "music_id": np.random.randint(1, 51),
-        "hashtag_1": selected_hashtags[0],
-        "hashtag_2": selected_hashtags[1],
-        "hashtag_3": selected_hashtags[2],
-        # Kolom tambahan dari data asli Kaggle
-        "claim_status": row.get("claim_status", ""),
-        "verified_status": row.get("verified_status", ""),
-        "author_ban_status": row.get("author_ban_status", ""),
-        "kaggle_view_count": row.get("video_view_count", 0),
-        "kaggle_like_count": row.get("video_like_count", 0),
-        "kaggle_share_count": row.get("video_share_count", 0),
-        "kaggle_download_count": row.get("video_download_count", 0),
-        "kaggle_comment_count": row.get("video_comment_count", 0),
-    })
-
-df_videos = pd.DataFrame(videos)
-# Tambah 10 duplikat (untuk demonstrasi transformasi)
-dup_rows = df_videos.sample(10, random_state=42)
-df_videos = pd.concat([df_videos, dup_rows], ignore_index=True)
-# Tambah 8 null pada category
-df_videos.loc[np.random.choice(df_videos.index, 8, replace=False), "category"] = np.nan
-df_videos.to_csv("data/raw/videos.csv", index=False)
-print(f"✅ videos.csv          : {len(df_videos)} baris (500 dari Kaggle + 10 duplikat, 8 null)")
+kaggle_path = "data/raw/tiktok_dataset.csv"
+if os.path.exists(kaggle_path):
+    kaggle_df = pd.read_csv(kaggle_path)
+    NUM_VIDEOS = len(kaggle_df)
+    print(f"\n📥 [SOURCE 1 - REAL] tiktok_dataset.csv: {NUM_VIDEOS} baris ✅ (tidak diubah)")
+    print(f"   Kolom asli Kaggle: {list(kaggle_df.columns)}")
+else:
+    print(f"\n❌ {kaggle_path} tidak ditemukan! Letakkan file Kaggle di folder data/raw/")
+    NUM_VIDEOS = 19383  # fallback
+    exit(1)
 
 # ============================================================
 # SOURCE 2 (DUMMY): Users - 100 baris
 # ============================================================
-print("\n📥 [SOURCE 2 - DUMMY] Generating user behavior data...")
+print(f"\n📥 [SOURCE 2 - DUMMY] Generating 5 file data dummy...")
 
 countries = ["Indonesia", "United States", "India", "Brazil", "Japan",
              "Germany", "United Kingdom", "South Korea", "Mexico", "Thailand"]
@@ -104,7 +61,7 @@ df_users = pd.DataFrame(users)
 df_users.loc[np.random.choice(df_users.index, 5, replace=False), "age"] = np.nan
 df_users.loc[np.random.choice(df_users.index, 3, replace=False), "country"] = np.nan
 df_users.to_csv("data/raw/users.csv", index=False)
-print(f"✅ users.csv           : {len(df_users)} baris (8 null values)")
+print(f"   ✅ users.csv           : {len(df_users)} baris (8 null values)")
 
 # ============================================================
 # SOURCE 2 (DUMMY): Music - 50 baris
@@ -124,7 +81,7 @@ for i in range(1, 51):
     })
 df_music = pd.DataFrame(music)
 df_music.to_csv("data/raw/music.csv", index=False)
-print(f"✅ music.csv           : {len(df_music)} baris")
+print(f"   ✅ music.csv           : {len(df_music)} baris")
 
 # ============================================================
 # SOURCE 2 (DUMMY): Devices - 30 baris
@@ -151,18 +108,22 @@ for i in range(1, 31):
     })
 df_devices = pd.DataFrame(devices)
 df_devices.to_csv("data/raw/devices.csv", index=False)
-print(f"✅ devices.csv         : {len(df_devices)} baris")
+print(f"   ✅ devices.csv         : {len(df_devices)} baris")
 
 # ============================================================
-# SOURCE 2 (DUMMY): Watch Sessions - 500 baris
+# SOURCE 2 (DUMMY): Watch Sessions - 2000 baris
+# Referensi video_id menggunakan kolom '#' dari tiktok_dataset.csv
 # ============================================================
+# Ambil daftar video_id dari Kaggle
+kaggle_video_ids = kaggle_df["#"].values  # kolom '#' = nomor baris di Kaggle
+kaggle_durations = kaggle_df["video_duration_sec"].values
+
 sessions = []
-for i in range(1, 501):
+for i in range(1, 2001):
     uid = np.random.randint(1, 101)
-    vid = np.random.randint(1, 501)  # video_id 1-500, sesuai Kaggle sample
-    # Ambil durasi video
-    video_dur_arr = df_videos[df_videos["video_id"] == vid]["duration_sec"].values
-    video_dur = int(video_dur_arr[0]) if len(video_dur_arr) > 0 else 30
+    vid_idx = np.random.randint(0, NUM_VIDEOS)
+    vid = int(kaggle_video_ids[vid_idx])
+    video_dur = int(kaggle_durations[vid_idx]) if not np.isnan(kaggle_durations[vid_idx]) else 30
 
     watch_dur = min(np.random.exponential(video_dur * 0.6), video_dur * 1.05)
     watch_date = datetime(2024, 1, 1) + timedelta(days=np.random.randint(0, 365))
@@ -181,14 +142,14 @@ for i in range(1, 501):
     })
 
 df_sessions = pd.DataFrame(sessions)
-df_sessions.loc[np.random.choice(df_sessions.index, 15, replace=False), "watch_duration_sec"] = np.nan
-dup_rows = df_sessions.sample(12, random_state=42)
+df_sessions.loc[np.random.choice(df_sessions.index, 40, replace=False), "watch_duration_sec"] = np.nan
+dup_rows = df_sessions.sample(30, random_state=42)
 df_sessions = pd.concat([df_sessions, dup_rows], ignore_index=True)
 df_sessions.to_csv("data/raw/watch_sessions.csv", index=False)
-print(f"✅ watch_sessions.csv  : {len(df_sessions)} baris (12 duplikat, 15 null)")
+print(f"   ✅ watch_sessions.csv  : {len(df_sessions)} baris (30 duplikat, 40 null)")
 
 # ============================================================
-# SOURCE 2 (DUMMY): Interactions - 500 baris
+# SOURCE 2 (DUMMY): Interactions - 2000 baris
 # ============================================================
 action_types = ["like", "comment", "share", "save", "follow"]
 sample_comments = [
@@ -200,9 +161,10 @@ sample_comments = [
 ]
 
 interactions = []
-for i in range(1, 501):
+for i in range(1, 2001):
     uid = np.random.randint(1, 101)
-    vid = np.random.randint(1, 501)
+    vid_idx = np.random.randint(0, NUM_VIDEOS)
+    vid = int(kaggle_video_ids[vid_idx])
     act_date = datetime(2024, 1, 1) + timedelta(days=np.random.randint(0, 365))
     action = np.random.choice(action_types, p=[0.40, 0.20, 0.15, 0.15, 0.10])
     interactions.append({
@@ -214,22 +176,24 @@ for i in range(1, 501):
         "comment_text": np.random.choice(sample_comments) if action == "comment" else None,
     })
 df_interactions = pd.DataFrame(interactions)
-dup_rows = df_interactions.sample(8, random_state=42)
+dup_rows = df_interactions.sample(25, random_state=42)
 df_interactions = pd.concat([df_interactions, dup_rows], ignore_index=True)
 df_interactions.to_csv("data/raw/interactions.csv", index=False)
-print(f"✅ interactions.csv    : {len(df_interactions)} baris (8 duplikat)")
+print(f"   ✅ interactions.csv    : {len(df_interactions)} baris (25 duplikat)")
 
 # ============================================================
 # SUMMARY
 # ============================================================
-total = len(df_users) + len(df_videos) + len(df_music) + len(df_devices) + len(df_sessions) + len(df_interactions)
+total_dummy = len(df_users) + len(df_music) + len(df_devices) + len(df_sessions) + len(df_interactions)
 print("\n" + "=" * 60)
-print(f"🎉 TOTAL: {total} baris dari 6 file CSV + 1 file Kaggle asli")
+print(f"🎉 DATA SIAP!")
 print("=" * 60)
 print(f"\n📊 Sumber Data:")
-print(f"   🌐 SOURCE 1 (REAL)  : tiktok_dataset.csv (Kaggle) → 500 baris di-sample → videos.csv")
-print(f"   🔧 SOURCE 2 (DUMMY) : users, music, devices, watch_sessions, interactions")
+print(f"   🌐 SOURCE 1 (REAL)  : tiktok_dataset.csv → {NUM_VIDEOS} baris (file asli Kaggle, TIDAK DIUBAH)")
+print(f"   🔧 SOURCE 2 (DUMMY) : 5 file CSV → {total_dummy} baris")
+print(f"   📊 GRAND TOTAL      : {NUM_VIDEOS + total_dummy} baris dari 6 file")
 print(f"\n📂 Output folder: data/raw/")
 for f in sorted(os.listdir("data/raw")):
     size = os.path.getsize(f"data/raw/{f}")
-    print(f"   📄 {f:30s} ({size:>10,} bytes)")
+    label = "← KAGGLE ASLI" if "tiktok_dataset" in f else "← DUMMY"
+    print(f"   📄 {f:30s} ({size:>10,} bytes) {label}")

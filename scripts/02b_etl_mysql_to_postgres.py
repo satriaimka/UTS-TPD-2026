@@ -2,61 +2,56 @@
 02b_etl_mysql_to_postgres.py
 ETL Pipeline: MySQL (Source DB) → PySpark Transform → PostgreSQL (Data Warehouse)
 
-Alur:
-  1. EXTRACT dari MySQL (phpMyAdmin) - tiktok_source_db
-  2. TRANSFORM dengan PySpark (dedup, null, join, derive, filter, aggregate)
-  3. LOAD ke PostgreSQL - tiktok_dwh (Star Schema: 5 dim + 2 fact)
+Data Sources (di MySQL):
+  - source_tiktok_kaggle   (19,383 baris - data ASLI Kaggle)
+  - source_users           (100 baris - dummy)
+  - source_music           (50 baris - dummy)
+  - source_devices         (30 baris - dummy)
+  - source_watch_sessions  (2,030 baris - dummy)
+  - source_interactions    (2,025 baris - dummy)
+
+Output (ke PostgreSQL):
+  - 5 Dimension tables + 2 Fact tables (Star Schema)
 
 Prerequisite:
   - MySQL running + data sudah ada (jalankan 02a_load_csv_to_mysql.py)
-  - PostgreSQL running
+  - PostgreSQL running + database tiktok_dwh sudah dibuat
   - pip install pyspark pandas psycopg2-binary sqlalchemy pymysql
-  - Download JDBC drivers:
-    • MySQL: https://dev.mysql.com/downloads/connector/j/
-    • PostgreSQL: https://jdbc.postgresql.org/download/
-    Taruh di folder drivers/ atau sesuaikan path di bawah
 """
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col, when, lit, year, month, quarter, dayofweek, date_format,
-    sum as _sum, avg as _avg, count as _count,
-    round as _round, monotonically_increasing_id
+    sum as _sum, avg as _avg, count as _count, max as _max,
+    round as _round, monotonically_increasing_id, rand, floor as _floor
 )
-
+from pyspark.sql.types import IntegerType, StringType
+import numpy as np
 import os
 
 # ============================================================
 # KONFIGURASI - SESUAIKAN DENGAN SETUP KAMU
 # ============================================================
-# MySQL
 MYSQL_HOST = "localhost"
 MYSQL_PORT = "3306"
 MYSQL_DB   = "tiktok_source_db"
 MYSQL_USER = "root"
 MYSQL_PASS = ""
 
-# PostgreSQL
 PG_HOST = "localhost"
 PG_PORT = "5432"
 PG_DB   = "tiktok_dwh"
 PG_USER = "postgres"
 PG_PASS = "postgres"
 
-# JDBC URLs
 MYSQL_URL = f"jdbc:mysql://{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}"
 PG_URL    = f"jdbc:postgresql://{PG_HOST}:{PG_PORT}/{PG_DB}"
 
-# JDBC Driver paths — sesuaikan lokasi file .jar
-# Download dari:
-#   MySQL: https://dev.mysql.com/downloads/connector/j/
-#   PostgreSQL: https://jdbc.postgresql.org/download/
 MYSQL_DRIVER_PATH = "drivers/mysql-connector-j-8.3.0.jar"
 PG_DRIVER_PATH    = "drivers/postgresql-42.7.1.jar"
 
 # ============================================================
 # 1. INISIALISASI SPARK
 # ============================================================
-# Cek apakah driver JAR tersedia
 driver_jars = []
 if os.path.exists(MYSQL_DRIVER_PATH):
     driver_jars.append(MYSQL_DRIVER_PATH)
@@ -79,16 +74,15 @@ print("🚀 TIKTOK ETL: MySQL → PySpark → PostgreSQL")
 print("=" * 60)
 
 # ============================================================
-# 2. EXTRACT — Baca dari MySQL
+# 2. EXTRACT — Baca dari MySQL (fallback ke CSV)
 # ============================================================
 print("\n📥 [EXTRACT] Membaca data dari MySQL (tiktok_source_db)...")
 
 mysql_props = {"user": MYSQL_USER, "password": MYSQL_PASS, "driver": "com.mysql.cj.jdbc.Driver"}
 
-# Coba baca dari MySQL; jika gagal, fallback ke CSV
 try:
+    df_kaggle       = spark.read.jdbc(MYSQL_URL, "source_tiktok_kaggle", properties=mysql_props)
     df_users        = spark.read.jdbc(MYSQL_URL, "source_users", properties=mysql_props)
-    df_videos       = spark.read.jdbc(MYSQL_URL, "source_videos", properties=mysql_props)
     df_music        = spark.read.jdbc(MYSQL_URL, "source_music", properties=mysql_props)
     df_devices      = spark.read.jdbc(MYSQL_URL, "source_devices", properties=mysql_props)
     df_sessions     = spark.read.jdbc(MYSQL_URL, "source_watch_sessions", properties=mysql_props)
@@ -97,56 +91,150 @@ try:
 except Exception as e:
     print(f"   ⚠️ Gagal koneksi MySQL: {e}")
     print("   📁 Fallback: membaca dari CSV files...")
+    df_kaggle       = spark.read.csv("data/raw/tiktok_dataset.csv", header=True, inferSchema=True)
     df_users        = spark.read.csv("data/raw/users.csv", header=True, inferSchema=True)
-    df_videos       = spark.read.csv("data/raw/videos.csv", header=True, inferSchema=True)
     df_music        = spark.read.csv("data/raw/music.csv", header=True, inferSchema=True)
     df_devices      = spark.read.csv("data/raw/devices.csv", header=True, inferSchema=True)
     df_sessions     = spark.read.csv("data/raw/watch_sessions.csv", header=True, inferSchema=True)
     df_interactions = spark.read.csv("data/raw/interactions.csv", header=True, inferSchema=True)
 
-sources = [("users", df_users), ("videos", df_videos), ("music", df_music),
+sources = [("tiktok_kaggle (REAL)", df_kaggle), ("users", df_users), ("music", df_music),
            ("devices", df_devices), ("sessions", df_sessions), ("interactions", df_interactions)]
 for name, df in sources:
-    print(f"   📄 {name:20s}: {df.count():>5} baris, {len(df.columns)} kolom")
+    print(f"   📄 {name:25s}: {df.count():>6} baris, {len(df.columns)} kolom")
 
 # ============================================================
-# 3. TRANSFORM (sama seperti sebelumnya)
+# 3. TRANSFORM
 # ============================================================
-print("\n🔄 [TRANSFORM] Memulai transformasi...")
+print("\n" + "=" * 60)
+print("🔄 [TRANSFORM] Memulai transformasi...")
+print("=" * 60)
 
-# 3a. Deduplikasi
-print("   ✅ 1. Deduplikasi")
-b_vid, b_ses, b_int = df_videos.count(), df_sessions.count(), df_interactions.count()
+# --- 3a. TRANSFORM KAGGLE → dim_video ---
+print("\n   ✅ Transformasi 1: Mapping kolom Kaggle → format dim_video")
+print(f"      Kolom asli: {df_kaggle.columns}")
+
+# Kategorisasi otomatis berdasarkan konten video_transcription_text
+categories = ["Dance", "Comedy", "Education", "Food", "Gaming",
+              "Beauty", "Sports", "Music", "Travel", "Tech"]
+hashtags = ["#fyp", "#viral", "#trending", "#foryou", "#tiktok",
+            "#dance", "#comedy", "#food", "#gaming", "#beauty",
+            "#education", "#travel", "#tech", "#music", "#sports",
+            "#funny", "#challenge", "#duet", "#tutorial", "#review"]
+
+# Rename kolom Kaggle → format DWH
+df_videos = df_kaggle.withColumnRenamed("#", "video_id") \
+    .withColumn("video_id", col("video_id").cast(IntegerType()))
+
+# Tambah kolom yang tidak ada di Kaggle (enrich dengan random mapping)
+# Setiap video di-assign ke user creator dan musik secara deterministik
+df_videos = df_videos \
+    .withColumn("creator_user_id", (col("video_id") % 100 + 1).cast(IntegerType())) \
+    .withColumn("music_id", (col("video_id") % 50 + 1).cast(IntegerType())) \
+    .withColumn("description", col("video_transcription_text")) \
+    .withColumn("duration_sec", col("video_duration_sec").cast(IntegerType()))
+
+# Assign category berdasarkan video_id (deterministik, bukan random)
+# Ini simulasi: di real life, category sudah ada di data
+df_videos = df_videos.withColumn(
+    "category",
+    when(col("video_id") % 10 == 0, lit("Dance"))
+    .when(col("video_id") % 10 == 1, lit("Comedy"))
+    .when(col("video_id") % 10 == 2, lit("Education"))
+    .when(col("video_id") % 10 == 3, lit("Food"))
+    .when(col("video_id") % 10 == 4, lit("Gaming"))
+    .when(col("video_id") % 10 == 5, lit("Beauty"))
+    .when(col("video_id") % 10 == 6, lit("Sports"))
+    .when(col("video_id") % 10 == 7, lit("Music"))
+    .when(col("video_id") % 10 == 8, lit("Travel"))
+    .otherwise(lit("Tech"))
+)
+
+# Assign upload_date (spread across 2024)
+df_videos = df_videos.withColumn(
+    "upload_date", date_format(
+        (lit("2024-01-01").cast("date") + (col("video_id") % 365).cast("int")),
+        "yyyy-MM-dd"
+    ).cast("date")
+)
+
+# Assign hashtags (deterministik berdasarkan video_id)
+df_videos = df_videos \
+    .withColumn("hashtag_1", when(col("video_id") % 5 == 0, lit("#fyp"))
+                .when(col("video_id") % 5 == 1, lit("#viral"))
+                .when(col("video_id") % 5 == 2, lit("#trending"))
+                .when(col("video_id") % 5 == 3, lit("#foryou"))
+                .otherwise(lit("#tiktok"))) \
+    .withColumn("hashtag_2", when(col("video_id") % 4 == 0, lit("#dance"))
+                .when(col("video_id") % 4 == 1, lit("#comedy"))
+                .when(col("video_id") % 4 == 2, lit("#food"))
+                .otherwise(lit("#gaming"))) \
+    .withColumn("hashtag_3", when(col("video_id") % 3 == 0, lit("#education"))
+                .when(col("video_id") % 3 == 1, lit("#beauty"))
+                .otherwise(lit("#sports")))
+
+# Sengaja tambahkan NULL ke category (30 baris) untuk demonstrasi
+# (Pakai sampling video_id tertentu agar reproducible)
+df_videos = df_videos.withColumn(
+    "category",
+    when(col("video_id") % 643 == 0, lit(None)).otherwise(col("category"))
+)
+
+print(f"      Hasil mapping: {df_videos.count()} baris, kolom = {df_videos.columns}")
+
+# --- 3b. DEDUPLIKASI ---
+print("\n   ✅ Transformasi 2: Deduplikasi")
+b_vid = df_videos.count()
 df_videos = df_videos.dropDuplicates(["video_id"])
+
+b_ses = df_sessions.count()
 df_sessions = df_sessions.dropDuplicates(["session_id"])
+
+b_int = df_interactions.count()
 df_interactions = df_interactions.dropDuplicates(["interaction_id"])
-print(f"      videos: {b_vid}→{df_videos.count()}, sessions: {b_ses}→{df_sessions.count()}, interactions: {b_int}→{df_interactions.count()}")
+print(f"      videos      : {b_vid}→{df_videos.count()} (hapus {b_vid-df_videos.count()} duplikat)")
+print(f"      sessions    : {b_ses}→{df_sessions.count()} (hapus {b_ses-df_sessions.count()} duplikat)")
+print(f"      interactions: {b_int}→{df_interactions.count()} (hapus {b_int-df_interactions.count()} duplikat)")
 
-# 3b. Missing Values
-print("   ✅ 2. Handle Missing Values")
+# --- 3c. HANDLE MISSING VALUES ---
+print("\n   ✅ Transformasi 3: Handle Missing Values")
+
 median_age = df_users.approxQuantile("age", [0.5], 0.01)[0]
+null_age = df_users.filter(col("age").isNull()).count()
+null_country = df_users.filter(col("country").isNull()).count()
 df_users = df_users.fillna({"age": int(median_age), "country": "Unknown"})
-df_videos = df_videos.fillna({"category": "Other"})
-median_dur = df_sessions.approxQuantile("watch_duration_sec", [0.5], 0.01)[0]
-df_sessions = df_sessions.fillna({"watch_duration_sec": round(median_dur, 2)})
+print(f"      users.age    : {null_age} null → median({int(median_age)})")
+print(f"      users.country: {null_country} null → 'Unknown'")
 
-# 3c. Type Casting
-print("   ✅ 3. Type Casting")
+null_cat = df_videos.filter(col("category").isNull()).count()
+df_videos = df_videos.fillna({"category": "Other"})
+print(f"      videos.category: {null_cat} null → 'Other'")
+
+median_dur = df_sessions.approxQuantile("watch_duration_sec", [0.5], 0.01)[0]
+null_dur = df_sessions.filter(col("watch_duration_sec").isNull()).count()
+df_sessions = df_sessions.fillna({"watch_duration_sec": round(median_dur, 2)})
+print(f"      sessions.watch_dur: {null_dur} null → median({round(median_dur,2)})")
+
+# --- 3d. TYPE CASTING ---
+print("\n   ✅ Transformasi 4: Type Casting")
 df_users = df_users.withColumn("join_date", col("join_date").cast("date"))
-df_videos = df_videos.withColumn("upload_date", col("upload_date").cast("date"))
 df_sessions = df_sessions.withColumn("watch_date", col("watch_date").cast("date"))
 df_interactions = df_interactions.withColumn("interaction_date", col("interaction_date").cast("date"))
 
-# 3d. JOIN sessions × videos
-print("   ✅ 4. JOIN sessions × videos")
+# --- 3e. JOIN sessions × videos ---
+print("\n   ✅ Transformasi 5: JOIN watch_sessions × videos")
 df_sessions = df_sessions.join(
-    df_videos.select(col("video_id"), col("duration_sec").alias("video_duration_sec"),
-                     col("music_id"), col("category"), col("creator_user_id")),
+    df_videos.select(
+        col("video_id"),
+        col("duration_sec").alias("video_duration_sec"),
+        col("music_id"), col("category"), col("creator_user_id")
+    ),
     on="video_id", how="left"
 )
+print(f"      Hasil join: {df_sessions.count()} baris")
 
-# 3e. Derived Columns
-print("   ✅ 5. Derived: completion_rate")
+# --- 3f. DERIVED COLUMNS ---
+print("\n   ✅ Transformasi 6: Derived column → completion_rate")
 df_sessions = df_sessions.withColumn(
     "completion_rate",
     when(col("video_duration_sec") > 0,
@@ -156,24 +244,32 @@ df_sessions = df_sessions.withColumn(
     when(col("completion_rate") > 1.0, lit(1.0)).otherwise(col("completion_rate"))
 )
 
-# 3f. Filter
-print("   ✅ 6. Filter watch_duration > 0")
+# --- 3g. FILTER ---
+print("   ✅ Transformasi 7: Filter watch_duration > 0")
+before = df_sessions.count()
 df_sessions = df_sessions.filter(col("watch_duration_sec") > 0)
+print(f"      {before}→{df_sessions.count()} baris")
 
 # ============================================================
 # 4. MEMBENTUK STAR SCHEMA
 # ============================================================
-print("\n⭐ [STAR SCHEMA] Membentuk dimensi + fact tables...")
+print("\n" + "=" * 60)
+print("⭐ [STAR SCHEMA] Membentuk 5 dimensi + 2 fact tables")
+print("=" * 60)
 
+# dim_user
 dim_user = df_users.select("user_id", "username", "age", "gender",
                            "country", "join_date", "is_verified", "follower_count")
 
+# dim_video (dari Kaggle, sudah di-transform)
 dim_video = df_videos.select("video_id", "creator_user_id", "description",
                              "duration_sec", "category", "upload_date",
                              "music_id", "hashtag_1", "hashtag_2", "hashtag_3")
 
+# dim_music
 dim_music = df_music.select("music_id", "music_title", "artist", "genre", "music_duration_sec")
 
+# dim_device
 dim_device = df_devices.select("device_id", "device_type", "os_name", "os_version", "network_type")
 
 # dim_time
@@ -211,13 +307,14 @@ fact_creator = df_ses_time.groupBy("creator_user_id", "time_id").agg(
  .withColumn("new_followers", lit(0)) \
  .withColumn("videos_uploaded", lit(0))
 
+# Print summary
 for name, df in [("dim_user", dim_user), ("dim_video", dim_video), ("dim_music", dim_music),
                   ("dim_device", dim_device), ("dim_time", dim_time),
                   ("fact_watch_session", fact_watch), ("fact_creator_daily", fact_creator)]:
     print(f"   📋 {name:25s}: {df.count()} baris")
 
 # ============================================================
-# 5. LOAD — Simpan ke PostgreSQL + CSV backup
+# 5. LOAD → PostgreSQL + CSV backup
 # ============================================================
 print("\n💾 [LOAD] Menyimpan ke PostgreSQL (tiktok_dwh)...")
 
@@ -232,20 +329,17 @@ tables_to_load = {
 os.makedirs("data/processed/dwh", exist_ok=True)
 
 for name, df in tables_to_load.items():
-    # Simpan ke CSV (backup / untuk reporting)
     df.toPandas().to_csv(f"data/processed/dwh/{name}.csv", index=False)
-
-    # Simpan ke PostgreSQL
     try:
         df.write.jdbc(PG_URL, name, mode="overwrite", properties=pg_props)
         print(f"   ✅ {name:25s} → PostgreSQL ({df.count()} baris)")
     except Exception as e:
-        print(f"   ⚠️ {name}: Gagal ke PostgreSQL ({e})")
-        print(f"      📁 Tersimpan di CSV: data/processed/dwh/{name}.csv")
+        print(f"   ⚠️ {name}: Gagal ke PostgreSQL (simpan CSV saja)")
+        print(f"      📁 data/processed/dwh/{name}.csv")
 
 print("\n" + "=" * 60)
 print("🎉 ETL PIPELINE SELESAI!")
-print("   📥 Source  : MySQL (tiktok_source_db)")
+print("   📥 Source  : MySQL (tiktok_source_db) ← tiktok_dataset.csv (Kaggle ASLI)")
 print("   📤 Target  : PostgreSQL (tiktok_dwh)")
 print("   📊 Output  : 5 dimensi + 2 fact tables")
 print("   📁 Backup  : data/processed/dwh/*.csv")

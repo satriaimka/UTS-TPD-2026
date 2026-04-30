@@ -45,8 +45,8 @@ engine = create_engine(
 # LOAD CSV → MySQL
 # ============================================================
 tables = {
+    "source_tiktok_kaggle":     "data/raw/tiktok_dataset.csv",
     "source_users":            "data/raw/users.csv",
-    "source_videos":           "data/raw/videos.csv",
     "source_music":            "data/raw/music.csv",
     "source_devices":          "data/raw/devices.csv",
     "source_watch_sessions":   "data/raw/watch_sessions.csv",
