@@ -28,6 +28,13 @@ from pyspark.sql.types import IntegerType, StringType
 import numpy as np
 import os
 
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("TikTok-ETL") \
+    .config("spark.jars.packages", "org.postgresql:postgresql:42.7.3,mysql:mysql-connector-java:8.0.33") \
+    .getOrCreate()
+
 # ============================================================
 # KONFIGURASI - SESUAIKAN DENGAN SETUP KAMU
 # ============================================================
@@ -35,13 +42,13 @@ MYSQL_HOST = "localhost"
 MYSQL_PORT = "3306"
 MYSQL_DB   = "tiktok_source_db"
 MYSQL_USER = "root"
-MYSQL_PASS = ""
+MYSQL_PASS = "AAikun04>{25}"
 
 PG_HOST = "localhost"
 PG_PORT = "5432"
 PG_DB   = "tiktok_dwh"
 PG_USER = "postgres"
-PG_PASS = "postgres"
+PG_PASS = "AAikun04>"
 
 MYSQL_URL = f"jdbc:mysql://{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}"
 PG_URL    = f"jdbc:postgresql://{PG_HOST}:{PG_PORT}/{PG_DB}"
@@ -123,6 +130,9 @@ hashtags = ["#fyp", "#viral", "#trending", "#foryou", "#tiktok",
             "#funny", "#challenge", "#duet", "#tutorial", "#review"]
 
 # Rename kolom Kaggle → format DWH
+if "video_id" in df_kaggle.columns:
+    df_kaggle = df_kaggle.drop("video_id")
+
 df_videos = df_kaggle.withColumnRenamed("#", "video_id") \
     .withColumn("video_id", col("video_id").cast(IntegerType()))
 

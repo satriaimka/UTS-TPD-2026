@@ -33,7 +33,7 @@ print("=" * 60)
 print("\n📥 [EXTRACT] Membaca data dari 6 sumber...")
 
 df_users = spark.read.csv("data/raw/users.csv", header=True, inferSchema=True)
-df_videos = spark.read.csv("data/raw/videos.csv", header=True, inferSchema=True)
+df_videos = spark.read.csv("data/raw/tiktok_dataset.csv", header=True, inferSchema=True)
 df_music = spark.read.csv("data/raw/music.csv", header=True, inferSchema=True)
 df_devices = spark.read.csv("data/raw/devices.csv", header=True, inferSchema=True)
 df_sessions = spark.read.csv("data/raw/watch_sessions.csv", header=True, inferSchema=True)

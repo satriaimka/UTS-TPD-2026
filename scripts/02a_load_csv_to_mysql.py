@@ -16,7 +16,7 @@ import os
 # KONFIGURASI - Sesuaikan dengan setup kamu
 # ============================================================
 MYSQL_USER = "root"
-MYSQL_PASSWORD = ""          # Kosong jika pakai XAMPP default
+MYSQL_PASSWORD = "AAikun04>{25}"          # Kosong jika pakai XAMPP default
 MYSQL_HOST = "localhost"
 MYSQL_PORT = 3306
 MYSQL_DB = "tiktok_source_db"
